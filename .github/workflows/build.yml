@@ -43,6 +43,8 @@ jobs:
             # 3. 加载配置并开始编译
             cp /work/.config .config
             make defconfig
+            mkdir -p dl
+            wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
             make download V=s
             make -j$(nproc) V=s
 
