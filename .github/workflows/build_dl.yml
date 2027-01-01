@@ -1,4 +1,4 @@
-name: Build OpenWrt 14.07 for WR703N with DL Cache
+name: Build OpenWrt 14.07 for WR703N with DL Cache (local repo)
 
 on:
   workflow_dispatch:
