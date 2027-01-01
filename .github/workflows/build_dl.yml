@@ -54,8 +54,8 @@ jobs:
             # fix p910nd processes remaining issue on stop_service
             printf "\tkill -9 \$(ps | awk \x27/\\\\/usr\\\\/sbin\\\\/p910[0-9]d/ && !/awk/ {print \$1}\x27) 2>/dev/null\n" > /tmp/p910_fix.txt
             find package/ feeds/ -name "p910nd.init" -exec sed -i "/&& kill/r /tmp/p910_fix.txt" {} +
-            find package/ feeds/ -name "p910nd.init" -exec echo "=== Found and Modified: {} ===" \; -exec cat {} \;
-            exit 1
+            #find package/ feeds/ -name "p910nd.init" -exec echo "=== Found and Modified: {} ===" \; -exec cat {} \;
+            #exit 1
           
             # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
