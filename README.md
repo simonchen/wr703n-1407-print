@@ -46,7 +46,7 @@ Openwrt barrier breaker 14.07 for wr703n + printer function
   * 仓库地址：`https://github.com`
   * 说明：完整保存了 2014 年 Barrier Breaker / Trunk 时期的绝大多数上游源码压缩包（`raw/master/` 下可直接按文件名下载）。
 
-### 编译 WR703N (ar71xx) 实测必须预下载的失效包列表
+### 编译 WR703N (ar71xx) 实测必须预下载的失效包列表 (GitHub 归档库 `jslink/openwrt-trunk-dl`)
 
 | 源码压缩包文件名 | 所属组件 | 原始地址失效原因 |
 | :--- | :--- | :--- |
