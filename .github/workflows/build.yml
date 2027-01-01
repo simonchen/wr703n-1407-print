@@ -57,7 +57,7 @@ jobs:
           find openwrt/bin/ar71xx/packages/ -name "*printer*.ipk" -o -name "*p910nd*.ipk" -o -name "*usb*.ipk" | xargs -I {} cp {} output/packages/ || true
 
       - name: Upload firmware and ipk artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: WR703N-14.07-PrintServer
           path: output/
