@@ -57,7 +57,7 @@ jobs:
             wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
             wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
             wget -O dl/util-linux-2.24.1.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/util-linux-2.24.1.tar.xz"
-            sed -i 's/PKG_VERSION:=3.1.0/PKG_VERSION:=3.2.0/; s/PKG_MD5SUM:=.*/PKG_MD5SUM:=skip/' package/libs/cyassl/Makefile
+            find package/ feeds/ -path "*cyassl/Makefile" -exec sed -i 's/PKG_VERSION:=3.1.0/PKG_VERSION:=3.2.0/; s/PKG_MD5SUM:=.*/PKG_MD5SUM:=skip/' {} +
             wget -O dl/cyassl-3.2.0.zip "${GH}/jslink/openwrt-trunk-dl/raw/master/cyassl-3.2.0.zip"
 
             make download V=s
