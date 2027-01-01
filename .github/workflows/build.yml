@@ -45,11 +45,10 @@ jobs:
             make defconfig
 
             # a. 将所有旧版 git.openwrt.org 协议地址自动重定向到 GitHub 官方镜像，彻底解决旧版 gnutls 握手失败
-            git config --global url."https://github.com".insteadOf "http://openwrt.org"
-            git config --global url."https://github.com".insteadOf "https://openwrt.org"
-            git config --global url."https://github.com".insteadOf "http://openwrt.org"
-            git config --global url."https://github.com".insteadOf "https://openwrt.org"
-            git config --global url."https://github.com".insteadOf "http://openwrt.org"
+            git config --global url."${GH}/openwrt/".insteadOf "http://openwrt.org"
+            git config --global url."${GH}/openwrt/".insteadOf "https://openwrt.org"
+            git config --global url."${GH}/openwrt/".insteadOf "git://git.openwrt.org/project/"
+            git config --global url."${GH}/openwrt/".insteadOf "git://nbd.name/"
 
             # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
