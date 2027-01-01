@@ -16,6 +16,7 @@ jobs:
           # 把编译全过程放进独立的 Docker 容器中执行
           docker run --rm -v "$PWD:/work" -w /work ubuntu:14.04 bash -c '
             set -e
+            export FORCE=1
             export FORCE_UNSAFE_CONFIGURE=1
             apt-get update
             apt-get install -y subversion build-essential libncurses5-dev zlib1g-dev gawk git ccache gettext libssl-dev xsltproc wget unzip python file ca-certificates
