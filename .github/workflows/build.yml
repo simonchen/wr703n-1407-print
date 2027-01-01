@@ -1,0 +1,63 @@
+name: Build OpenWrt 14.07 for WR703N
+
+on:
+  workflow_dispatch: # 支持在 Actions 页面手动点击运行
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container:
+      image: ubuntu:14.04
+
+    steps:
+      - name: Checkout user config
+        uses: actions/checkout@v3
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y subversion build-essential libncurses5-dev zlib1g-dev gawk git ccache gettext libssl-dev xsltproc wget unzip python file
+
+      - name: Clone OpenWrt 14.07 source and feeds
+        run: |
+          # 拉取 OpenWrt 14.07 主源码树
+          git clone --depth 1 -b barrier_breaker https://github.com openwrt
+          cd openwrt
+
+          # 写入官方归档 Feeds 源（含 p910nd 和 luci-app-p910nd）
+          cat << 'EOF' > feeds.conf
+          src-git packages https://github.com/openwrt/packages.git;for-14.07
+          src-git luci https://github.com/openwrt/luci.git;luci-0.12
+          src-git routing https://github.com/openwrt-routing/packages.git;for-14.07
+          src-git telephony https://github.com/openwrt/telephony.git;for-14.07
+          src-git management https://github.com/openwrt-management/packages.git;for-14.07
+          src-git oldpackages https://github.com/RedSnake64/openwrt-oldpackages;for-14.07
+          EOF
+
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Load .config and download upstream sources
+        run: |
+          cp .config openwrt/.config
+          cd openwrt
+          make defconfig
+          # 预下载工具链和软件包源码，排查是否有过期死链
+          make download -j$(nproc) V=s
+
+      - name: Compile toolchain and firmware
+        run: |
+          cd openwrt
+          make -j$(nproc) V=s
+
+      - name: Organize output files
+        run: |
+          mkdir -p output/firmware output/packages
+          cp openwrt/bin/ar71xx/*tl-wr703n-v1* output/firmware/ || true
+          find openwrt/bin/ar71xx/packages/ -name "*printer*.ipk" -o -name "*p910nd*.ipk" -o -name "*usb*.ipk" | xargs -I {} cp {} output/packages/ || true
+
+      - name: Upload firmware and ipk artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: WR703N-14.07-PrintServer
+          path: output/
