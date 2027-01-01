@@ -58,8 +58,10 @@ jobs:
             wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
 
             make download V=s
-            sed -i '/non-root/s/^/#/' include/prereq-build.mk
-            make -j$(nproc) FORCE=1 V=s
+            # 创建普通用户 builder 并授权，彻底满足 OpenWrt 14.07 的 non-root 编译要求
+            useradd -m -s /bin/bash builder
+            chown -R builder:builder /work
+            su - builder -c "cd /work/openwrt && make -j$(nproc) FORCE=1 V=s"
 
             # 4. 整理输出固件和 ipk 安装包到宿主机挂载目录
             mkdir -p /work/output/firmware /work/output/packages
