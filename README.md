@@ -55,7 +55,7 @@ Openwrt barrier breaker 14.07 for wr703n + printer function
 | `ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2` | `ath10k` 无线固件 | 原个人仓库 `kvalo/ath10k-firmware.git` 已下架/私有化 |
 | `broadcom-wl-5.100.138.tar.bz2` | 博通无线驱动固件 | 原站点 `https://lwfinger.com` 因开发者 Larry Finger 于 2024 年逝世而关闭（不预下载会超时干等 6 分钟） |
 | `hostapd-2014-06-03.tar.bz2` | 无线认证守护进程 | `w1.fi` 服务器已关闭明文 `git://` (9418) 端口 |
-| `uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz` | LuCI Web 服务器 | 原 `uhttpd2.git` 仓库名已变更为 `uhttpd.git` |
+| `uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz` | LuCI Web 服务器 | 原 `uhttpd2.git` 已更名为 `uhttpd.git`，通过域名重定向自动现打包即可（**切勿用 `08-25` 归档包直接改名覆盖，会导致内部解压目录名不匹配报错**） |
 | `p910nd-0.95.tar.bz2` | USB 打印服务器主程序 | 建议同步预下载以防 SourceForge 旧版 TLS 握手异常 |
 
 ---
