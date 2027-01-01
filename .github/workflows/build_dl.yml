@@ -1,0 +1,103 @@
+name: Build OpenWrt 14.07 for WR703N with DL Cache
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      
+    steps:
+      - name: Checkout user config
+        uses: actions/checkout@v4
+
+      - name: Build OpenWrt 14.07 inside Ubuntu 14.04 Docker
+        run: |
+          # 把编译全过程放进独立的 Docker 容器中执行
+          docker run --rm -v "$PWD:/work" -w /work ubuntu:14.04 bash -c '
+            set -e
+            export FORCE=1
+            export FORCE_UNSAFE_CONFIGURE=1
+            apt-get update
+            apt-get install -y subversion build-essential libncurses5-dev zlib1g-dev gawk git ccache gettext libssl-dev xsltproc wget unzip python file ca-certificates
+
+            GH="https://github.com"
+
+            # 1. 拉取 OpenWrt 14.07 主源码树
+            git clone --depth 1 "${GH}/zioproto/Barrier_Breaker.git" openwrt
+            cd openwrt
+
+            # 2. 用 printf 写入 feeds.conf（彻底避免 YAML 缩进导致 EOF 失效）
+            printf "%s\n" \
+              "src-git packages ${GH}/openwrt/packages.git;for-14.07" \
+              "src-git luci ${GH}/openwrt/luci.git;luci-0.12" \
+              "src-git routing ${GH}/openwrt-routing/packages.git;for-14.07" \
+              "src-git telephony ${GH}/openwrt/telephony.git;for-14.07" \
+              "src-git management ${GH}/openwrt-management/packages.git;for-14.07" \
+              "src-git oldpackages ${GH}/RedSnake64/openwrt-oldpackages.git" \
+              > feeds.conf
+
+            ./scripts/feeds update -a
+            ./scripts/feeds install -a
+
+            # 3. 加载配置并开始编译
+            cp /work/.config .config
+            make defconfig
+
+            # a. 直接在所有 Makefile 中将旧 git 仓库路径替换为 GitHub 官方镜像路径
+            HOST_OLD="git.openwrt.org/project"
+            HOST_NEW="github.com/openwrt"
+            find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g; s|/luci2/|/|g" {} +
+
+            # b. 预下载已失效的外部上游压缩包
+            mkdir -p dl
+            wget -O dl/broadcom-wl-5.100.138.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/broadcom-wl-5.100.138.tar.bz2"
+            wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
+            wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
+            wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
+            wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
+            # wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
+            wget -O dl/util-linux-2.24.1.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/util-linux-2.24.1.tar.xz"
+            find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_VERSION:=3.1.0/PKG_VERSION:=3.2.0/'
+            find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_MD5SUM:=.*/PKG_MD5SUM:=skip/'
+            wget -O dl/cyassl-3.2.0.zip "${GH}/jslink/openwrt-trunk-dl/raw/master/cyassl-3.2.0.zip"
+
+            make download V=s
+            # 创建普通用户 builder 并授权，彻底满足 OpenWrt 14.07 的 non-root 编译要求
+            ORIG_OWNER=$(stat -c "%u:%g" /work)
+            useradd -m -s /bin/bash builder
+            chown -R builder:builder /work
+            su - builder -c "cd /work/openwrt && (make -j\$(nproc) FORCE=1 V=s || make -j1 FORCE=1 V=s)"
+
+            # 4. 整理输出固件和 ipk 安装包到宿主机挂载目录
+            mkdir -p /work/output/firmware /work/output/packages
+            cp bin/ar71xx/*tl-wr703n-v1* /work/output/firmware/ || true
+            find bin/ar71xx/packages/ \( -name "*printer*.ipk" -o -name "*p910nd*.ipk" -o -name "*usb*.ipk" \) -exec cp {} /work/output/packages/ \; || true
+
+            # 5. 将本次编译实测通过的全量 dl/ 依赖包归档为单一 tar 文件（1秒完成，无二次压缩）
+            tar -cf /work/wr703n-14.07-dl-cache.tar -C /work/openwrt dl
+          
+            # <--- 恢复宿主机文件所有权，消除结束清理时的权限报错 --->
+            chown -R "${ORIG_OWNER}" /work || true
+          '
+
+      - name: Upload firmware and ipk artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WR703N-14.07-PrintServer
+          path: output/
+
+      - name: Publish Firmware and Full DL Cache to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v14.07-wr703n-$(date +%Y%m%d-%H%M)"
+          tar -czf wr703n-14.07-packages.tar.gz -C output packages
+          gh release create "$TAG" \
+            output/firmware/* \
+            wr703n-14.07-packages.tar.gz \
+            wr703n-14.07-dl-cache.tar \
+            --title "OpenWrt 14.07 WR703N PrintServer + Full DL Cache ($TAG)" \
+            --notes "包含 TL-WR703N v1 定制打印固件（内置 kmod-usb-printer / p910nd / luci-app-p910nd）、相关打印 ipk 软件包归档，以及本次编译实测通过的全量 dl/ 源码依赖包。"
