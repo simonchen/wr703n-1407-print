@@ -52,7 +52,8 @@ jobs:
             find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g; s|/luci2/|/|g" {} +
 
             # fix p910nd processes remaining issue on stop_service
-            find package/ feeds/ -name "p910nd.init" | xargs sed -i "/&& kill/a \\        kill -9 \$(ps | awk '/usr.sbin.p910[0-9]d/ && !/awk/ {print \$1}') 2>/dev/null"
+            printf "\tkill -9 \$(ps | awk \"/usr.sbin.p910[0-9]d/ && !/awk/ {print \$1}\") 2>/dev/null\n" > /tmp/p910_fix.txt
+            find package/ feeds/ -name "p910nd.init" -exec sed -i "/&& kill/r /tmp/p910_fix.txt" {} +
             find package/ feeds/ -name "p910nd.init" -exec echo "=== Found and Modified: {} ===" \; -exec cat {} \;
             exit 1
           
