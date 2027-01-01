@@ -16,6 +16,7 @@ jobs:
           # 把编译全过程放进独立的 Docker 容器中执行
           docker run --rm -v "$PWD:/work" -w /work ubuntu:14.04 bash -c '
             set -e
+            export FORCE_UNSAFE_CONFIGURE=1
             apt-get update
             apt-get install -y subversion build-essential libncurses5-dev zlib1g-dev gawk git ccache gettext libssl-dev xsltproc wget unzip python file ca-certificates
 
@@ -25,15 +26,15 @@ jobs:
             git clone --depth 1 "${GH}/zioproto/Barrier_Breaker.git" openwrt
             cd openwrt
 
-            # 2. 写入完整归档 Feeds 源（使用变量拼接防止网址被截断）
-            cat << EOF > feeds.conf
-            src-git packages ${GH}/openwrt/packages.git;for-14.07
-            src-git luci ${GH}/openwrt/luci.git;luci-0.12
-            src-git routing ${GH}/openwrt-routing/packages.git;for-14.07
-            src-git telephony ${GH}/openwrt/telephony.git;for-14.07
-            src-git management ${GH}/openwrt-management/packages.git;for-14.07
-            src-git oldpackages ${GH}/RedSnake64/openwrt-oldpackages.git;for-14.07
-            EOF
+            # 2. 用 printf 写入 feeds.conf（彻底避免 YAML 缩进导致 EOF 失效）
+            printf "%s\n" \
+              "src-git packages ${GH}/openwrt/packages.git;for-14.07" \
+              "src-git luci ${GH}/openwrt/luci.git;luci-0.12" \
+              "src-git routing ${GH}/openwrt-routing/packages.git;for-14.07" \
+              "src-git telephony ${GH}/openwrt/telephony.git;for-14.07" \
+              "src-git management ${GH}/openwrt-management/packages.git;for-14.07" \
+              "src-git oldpackages ${GH}/RedSnake64/openwrt-oldpackages.git" \
+              > feeds.conf
 
             ./scripts/feeds update -a
             ./scripts/feeds install -a
