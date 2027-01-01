@@ -47,7 +47,7 @@ jobs:
             # a. 直接在所有 Makefile 中将旧 git 仓库路径替换为 GitHub 官方镜像路径
             HOST_OLD="git.openwrt.org/project"
             HOST_NEW="github.com/openwrt"
-            find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g" {} +
+            find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g" {} +
 
             # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
@@ -55,6 +55,8 @@ jobs:
             wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
             wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
             wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
+            wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
+
             make download V=s
             make -j$(nproc) V=s
 
