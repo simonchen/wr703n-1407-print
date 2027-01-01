@@ -62,9 +62,15 @@ Openwrt barrier breaker 14.07 for wr703n + printer function
 
 ## 四、 编译环境关键注意事项
 
-1. **编译器版本隔离**：必须使用 **Ubuntu 14.04**（GCC 4.8）Docker 容器进行编译，现代 Linux（Ubuntu 22.04/24.04）的 GCC 11+ 会导致大量旧版 C 代码与主机工具链（`gcc-linaro-4.8`、`uClibc-0.9.33.2`）编译报错。
-2. **Root 权限环境变量**：在 Docker 容器内以 `root` 编译时，必须声明 `export FORCE=1` 和 `export FORCE_UNSAFE_CONFIGURE=1`，否则会被 OpenWrt 构建系统拦截。
-3. **单线程预下载**：执行源码下载时必须使用单线程 `make download V=s`（**不可加 `-j` 多线程参数**），否则 `toolchain/gcc` 的三个阶段会并发校验同一个 `.md5sum` 临时文件并引发竞争删除报错。
+1. **编译器版本隔离**：必须使用 **Ubuntu 14.04**（GCC 4.8）Docker 容器进行编译，现代 Linux（Ubuntu 22.04/24.04）的 GCC 11+ 会导致大量旧版 C 代码与主机工具链（`gcc-linaro-4.8`、`uClibc-0.9.33.2`）编译报错。同时在 GitHub Actions 中不能将 `container: ubuntu:14.04` 写在 Job 顶层（否则内置的 Node.js 运行时会因容器内 `glibc 2.19` 过旧而崩溃），必须通过 `docker run` 在编译步骤中独立启动容器。
+2. **必须使用非 Root 普通用户编译（`non-root` 铁律）**：OpenWrt 14.07 的 `prereq-build` 构建检查对 `root` 用户做了硬拦截（仅传 `FORCE=1` 或 `FORCE_UNSAFE_CONFIGURE=1` 仍会被子进程吞掉）。在 Docker 容器内完成依赖安装与代码准备后，必须创建普通用户并移交目录所有权再切换身份执行编译：
+   ```bash
+   useradd -m -s /bin/bash builder
+   chown -R builder:builder /work
+   su - builder -c "cd /work/openwrt && make -j\$(nproc) FORCE=1 V=s"
+   ```
+3. **单线程预下载源码包**：执行源码下载时必须使用单线程 `make download V=s`（**不可加 `-j` 多线程参数**），否则 `toolchain/gcc` 的三个阶段会并发校验同一个 `.md5sum` 临时文件并引发竞争删除报错。
+4. **核心仓库路径拍平规则**：2014 年部分系统核心组件（如 `procd`、`rpcd`、`iwinfo`）位于 `git.openwrt.org/project/luci2/` 子目录下，迁移至 GitHub 后统一平铺在 `openwrt` 组织根目录，替换 `Makefile` 地址时需将 `/luci2/` 替换为 `/`（例如 `https://github.com`）。
 
 ---
 
