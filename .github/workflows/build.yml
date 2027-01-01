@@ -46,7 +46,7 @@ jobs:
 
             # a. 直接在所有 Makefile 中将旧 git 仓库路径替换为 GitHub 官方镜像路径
             HOST_OLD="git.openwrt.org/project"
-            HOST_NEW="https://github.com/openwrt"
+            HOST_NEW="github.com/openwrt"
             find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g" {} +
 
             # b. 预下载已失效的外部上游压缩包
