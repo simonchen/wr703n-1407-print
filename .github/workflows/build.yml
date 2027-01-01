@@ -46,6 +46,7 @@ jobs:
             mkdir -p dl
             wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
             wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
+            wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
             make download V=s
             make -j$(nproc) V=s
 
