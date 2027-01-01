@@ -43,6 +43,15 @@ jobs:
             # 3. 加载配置并开始编译
             cp /work/.config .config
             make defconfig
+
+            # a. 将所有旧版 git.openwrt.org 协议地址自动重定向到 GitHub 官方镜像，彻底解决旧版 gnutls 握手失败
+            git config --global url."https://github.com".insteadOf "http://openwrt.org"
+            git config --global url."https://github.com".insteadOf "https://openwrt.org"
+            git config --global url."https://github.com".insteadOf "http://openwrt.org"
+            git config --global url."https://github.com".insteadOf "https://openwrt.org"
+            git config --global url."https://github.com".insteadOf "http://openwrt.org"
+
+            # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
             wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
             wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
