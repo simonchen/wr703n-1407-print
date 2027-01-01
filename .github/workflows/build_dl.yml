@@ -26,7 +26,7 @@ jobs:
             GH="https://github.com"
 
             # 1. 拉取 OpenWrt 14.07 主源码树
-            git clone --depth 1 "${GH}/zioproto/Barrier_Breaker.git" openwrt
+            git clone --depth 1 "${GH}/simonchen/Barrier_Breaker.git" openwrt
             cd openwrt
 
             # 2. 用 printf 写入 feeds.conf（彻底避免 YAML 缩进导致 EOF 失效）
@@ -53,16 +53,16 @@ jobs:
 
             # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
-            wget -O dl/broadcom-wl-5.100.138.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/broadcom-wl-5.100.138.tar.bz2"
-            wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
-            wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
-            wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
-            wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
-            # wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
-            wget -O dl/util-linux-2.24.1.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/util-linux-2.24.1.tar.xz"
+            wget -O dl/broadcom-wl-5.100.138.tar.bz2 "${GH}/simonchen/openwrt-trunk-dl/raw/master/broadcom-wl-5.100.138.tar.bz2"
+            wget -O dl/linux-3.10.49.tar.xz "${GH}/simonchen/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
+            wget -O dl/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2 "${GH}/simonchen/openwrt-trunk-dl/raw/master/linux-firmware-2014-06-04-7f388b4885cf64d6b7833612052d20d4197af96f.tar.bz2"
+            wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/simonchen/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
+            wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/simonchen/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
+            # wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/simonchen/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
+            wget -O dl/util-linux-2.24.1.tar.xz "${GH}/simonchen/openwrt-trunk-dl/raw/master/util-linux-2.24.1.tar.xz"
             find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_VERSION:=3.1.0/PKG_VERSION:=3.2.0/'
             find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_MD5SUM:=.*/PKG_MD5SUM:=skip/'
-            wget -O dl/cyassl-3.2.0.zip "${GH}/jslink/openwrt-trunk-dl/raw/master/cyassl-3.2.0.zip"
+            wget -O dl/cyassl-3.2.0.zip "${GH}/simonchen/openwrt-trunk-dl/raw/master/cyassl-3.2.0.zip"
             # fix p910nd processes remaining issue on stop_service
             find package/ feeds/ -name "p910nd.init" | xargs sed -i '/&& kill/a \        kill -9 $(ps | awk "/\\/usr\\/sbin\\/p910[0-9]d/ && !/awk/ {print \$1}") 2>/dev/null'
 
