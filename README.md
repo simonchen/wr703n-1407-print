@@ -37,13 +37,13 @@ Openwrt barrier breaker 14.07 for wr703n + p910nd printing function
 
 | 组件名称 | 用途说明 | GitHub 替代仓库地址 | 指定分支 | 备注 |
 | :--- | :--- | :--- | :--- | :--- |
-| **OpenWrt 14.07 主源码** | 核心构建系统、Linux 3.10.49 内核、基础驱动（含 `kmod-usb-printer`） | `https://github.com` | `barrier_breaker` | 100% 镜像自当年官方 `git.openwrt.org/14.07/openwrt.git` |
-| **packages 源** | 常用系统工具与扩展软件包 | `https://github.com` | `for-14.07` | OpenWrt 官方组织保留的 14.07 历史分支 |
-| **luci 源** | Web 管理界面（含 `luci-app-p910nd`） | `https://github.com` | `luci-0.12` | OpenWrt 官方组织保留的 0.12 历史分支 |
-| **routing 源** | 路由协议与网格网络相关包 | `https://github.com` | `for-14.07` | 官方路由扩展组织保留的历史分支 |
-| **telephony 源** | 语音与通信相关软件包 | `https://github.com` | `for-14.07` | 官方保留的历史分支 |
-| **management 源** | 设备远程管理相关软件包 | `https://github.com` | `for-14.07` | 官方管理扩展组织保留的历史分支 |
-| **oldpackages 源** | 早期剥离的经典软件包（**含 `p910nd` 打印服务主程序**） | `https://github.com` | 默认分支 | 官方已删除该库，此为社区完整镜像（必 Fork） |
+| **OpenWrt 14.07 主源码** | 核心构建系统、Linux 3.10.49 内核、基础驱动（含 `kmod-usb-printer`） | `https://github.com/zioproto/Barrier_Breaker.git` | `barrier_breaker` | 100% 镜像自当年官方 `git.openwrt.org/14.07/openwrt.git` |
+| **packages 源** | 常用系统工具与扩展软件包 | `https://github.com/openwrt/packages.git` | `for-14.07` | OpenWrt 官方组织保留的 14.07 历史分支 |
+| **luci 源** | Web 管理界面（含 `luci-app-p910nd`） | `https://github.com/openwrt/luci.git` | `luci-0.12` | OpenWrt 官方组织保留的 0.12 历史分支 |
+| **routing 源** | 路由协议与网格网络相关包 | `https://github.com/openwrt-routing/packages.git` | `for-14.07` | 官方路由扩展组织保留的历史分支 |
+| **telephony 源** | 语音与通信相关软件包 | `https://github.com/openwrt/telephony.git` | `for-14.07` | 官方保留的历史分支 |
+| **management 源** | 设备远程管理相关软件包 | `https://github.com/openwrt-management/packages.git` | `for-14.07` | 官方管理扩展组织保留的历史分支 |
+| **oldpackages 源** | 早期剥离的经典软件包（**含 `p910nd` 打印服务主程序**） | `https://github.com/RedSnake64/openwrt-oldpackages.git` | 默认分支 | 官方已删除该库，此为社区完整镜像（必 Fork） |
 
 ---
 
