@@ -101,6 +101,12 @@ Openwrt barrier breaker 14.07 for wr703n + printer function
     * **消除缓冲区膨胀（Bufferbloat）**：Dave Täht 发起并主导了基于 OpenWrt 的试验项目 **CeroWrt**，推动解决了路由器高负载下延迟暴增的行业难题。
     * **公平队列与无线空口调度**：Eric Dumazet 编写了 Linux 内核的 `FQ`（Fair Queue）与 `FQ-CoDel` 公平队列可控延迟算法；Toke Høiland-Jørgensen 与 Felix Fietkau 联手将其引入 Linux 无线 `mac80211` 子系统（实现 Airtime Fairness 无线空口时间公平调度），彻底终结了老旧慢速设备拖垮整个无线局域网的现象，并催生了 OpenWrt 著名的 SQM 智能流控套件。
 
+### 3. 默默守护历史依赖的归档贡献者（Digital Archivists）
+
+* **jslink（GitHub 归档库 `jslink/openwrt-trunk-dl` 维护者）**
+  * **核心贡献**：在 GitHub 上完整备份并保留了 2014 年 OpenWrt Barrier Breaker / Trunk 时期的海量上游源码压缩包（`dl/` 目录镜像）。
+  * **与 14.07 编译的关联**：由于十余年前的部分上游个人服务器关闭或旧版 TLS 协议被现代服务器淘汰（如 `linux-3.10.49`、`linux-firmware`、`ath10k-firmware`、`broadcom-wl`、`hostapd`、`uhttpd` 等），正是依靠这份个人归档镜像仓库的接力保存，才使得 Barrier Breaker 14.07 在十几年后的今天依然能够实现全自动云端复现编译。
+
 ---
 
 > *“石头与泥板上的文字能保存五千年，而数字时代的开源遗产则需要每一代开发者通过 Fork 与归档去接力守护。”*
