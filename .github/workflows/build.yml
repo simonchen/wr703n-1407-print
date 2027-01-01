@@ -22,7 +22,7 @@ jobs:
             GH="https://github.com"
 
             # 1. 拉取 OpenWrt 14.07 主源码树
-            git clone --depth 1 -b barrier_breaker "${GH}/openwrt/openwrt.git" openwrt
+            git clone --depth 1 "${GH}/zioproto/Barrier_Breaker.git" openwrt
             cd openwrt
 
             # 2. 写入完整归档 Feeds 源（使用变量拼接防止网址被截断）
