@@ -56,6 +56,7 @@ jobs:
             wget -O dl/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/ath10k-firmware-38eeda3ae6f90fde5546bdd48ee4ff3090f238c0.tar.bz2"
             wget -O dl/hostapd-2014-06-03.tar.bz2 "${GH}/jslink/openwrt-trunk-dl/raw/master/hostapd-2014-06-03.tar.bz2"
             wget -O dl/uhttpd-2014-06-11-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz "${GH}/jslink/openwrt-trunk-dl/raw/master/uhttpd-2014-08-25-dabd7dea6445aaa0e5b8d9add1872fa7393b3a85.tar.gz"
+            wget -O dl/util-linux-2.24.1.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/util-linux-2.24.1.tar.xz"
 
             make download V=s
             # 创建普通用户 builder 并授权，彻底满足 OpenWrt 14.07 的 non-root 编译要求
