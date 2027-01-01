@@ -65,3 +65,42 @@ Openwrt barrier breaker 14.07 for wr703n + printer function
 1. **编译器版本隔离**：必须使用 **Ubuntu 14.04**（GCC 4.8）Docker 容器进行编译，现代 Linux（Ubuntu 22.04/24.04）的 GCC 11+ 会导致大量旧版 C 代码与主机工具链（`gcc-linaro-4.8`、`uClibc-0.9.33.2`）编译报错。
 2. **Root 权限环境变量**：在 Docker 容器内以 `root` 编译时，必须声明 `export FORCE=1` 和 `export FORCE_UNSAFE_CONFIGURE=1`，否则会被 OpenWrt 构建系统拦截。
 3. **单线程预下载**：执行源码下载时必须使用单线程 `make download V=s`（**不可加 `-j` 多线程参数**），否则 `toolchain/gcc` 的三个阶段会并发校验同一个 `.md5sum` 临时文件并引发竞争删除报错。
+
+---
+
+## 五、 致敬开源基石：OpenWrt 与 Linux 无线生态核心贡献者名录
+
+在复现与编译 OpenWrt Barrier Breaker (14.07) 的过程中，我们拉取并依赖了众多十余年前编写的核心基础库与驱动组件。正是这些来自世界各地的开发者（包括部分已故的开源先驱），用极其克制、精炼的代码，让 4MB Flash / 32MB RAM 的经典硬件在十几年后依然能够稳定服役。特此在文档末尾记录并致敬他们的贡献：
+
+### 1. 已故开源先驱（In Memoriam）
+
+* **Larry Finger（拉里·芬格，1940 – 2024）**
+  * **国籍 / 背景**：美国（华盛顿卡内基科学研究所退休矿物学家、晶体学家，稀有矿物“芬格石” Fingerite 以其命名）。
+  * **核心贡献**：年过六旬退休后自学 C 语言并投身 Linux 内核无线驱动逆向工程，生前向 Linux 内核主线提交了超过 1,460 个补丁。几乎单枪匹马撑起了早期博通（Broadcom `b43`）与瑞昱（Realtek `rtlwifi`、`rtl8188eu`、`rtw88`、`rtw89`）的 Linux 开源驱动生态，让无数外接 USB 无线网卡得以在 Linux 与 OpenWrt 下免驱或编译运行。
+  * **与 14.07 编译的关联**：本固件编译流程中所需的 `broadcom-wl-5.100.138.tar.bz2` 固件包，早期即托管于其个人自费维护的服务器 `lwfinger.com` 上（2024 年 6 月 21 日老爷子以 84 岁高龄逝世后，原个人网站关闭，现已通过归档镜像接力保存）。
+
+---
+
+### 2. 依然活跃在一线的核心架构师与维护者
+
+* **Felix Fietkau（网名：`nbd`）**
+  * **国籍 / 背景**：德国，OpenWrt 项目最核心的架构师与灵魂人物之一（自 2004 年高中时期便加入开发）。
+  * **核心贡献**：
+    * **OpenWrt 现代轻量化基石**：为了在 4MB/32MB 极限小内存路由器上实现高性能与低开销，从零设计并编写了整个 OpenWrt 最底层的核心基础设施——`libubox`（基础 C 工具库）、`ubus`（进程间通信总线）、`procd`（现代初始化与进程管理器）、`netifd`（网络接口守护进程）以及 `uhttpd`（轻量级 Web 服务器）。
+    * **Linux 无线驱动与卸载**：主导将 `mac80211` 无线协议栈移植入 OpenWrt，编写并维护联发科开源无线驱动 `mt76`，长期推动无线空口队列调度（AQL）与硬件流表卸载技术。
+  * **与 14.07 编译的关联**：14.07 源码中大量核心库早期直接托管于其个人服务器 `nbd.name`，现已全部并入 GitHub 官方 `openwrt` 组织永久归档。
+
+* **Jouni Malinen**
+  * **国籍 / 背景**：芬兰，Linux 无线安全与认证协议栈核心开发者（长期任职于高通 Qualcomm）。
+  * **核心贡献**：`hostapd`（AP 热点认证守护进程）与 `wpa_supplicant`（无线客户端认证程序）的创始人及首席维护者。二十余年来独立维护着从 WEP、WPA/WPA2 到 WPA3（SAE）、802.11r（快速漫游）、802.11w（管理帧保护 PMF）的全部复杂状态机，是整个 Linux 与 OpenWrt 无线安全认证的唯一底层支柱。
+  * **与 14.07 编译的关联**：14.07 所需的 `hostapd-2014-06-03.tar.bz2` 即源于其维护的 `w1.fi` 代码库。
+
+* **Dave Täht（戴夫·塔特） & Toke Høiland-Jørgensen & Eric Dumazet**
+  * **国籍 / 背景**：分别来自美国（Bufferbloat 项目联合创始人）、丹麦（红帽内核网络工程师）与法国（谷歌 Linux 内核网络核心维护者）。
+  * **核心贡献**：
+    * **消除缓冲区膨胀（Bufferbloat）**：Dave Täht 发起并主导了基于 OpenWrt 的试验项目 **CeroWrt**，推动解决了路由器高负载下延迟暴增的行业难题。
+    * **公平队列与无线空口调度**：Eric Dumazet 编写了 Linux 内核的 `FQ`（Fair Queue）与 `FQ-CoDel` 公平队列可控延迟算法；Toke Høiland-Jørgensen 与 Felix Fietkau 联手将其引入 Linux 无线 `mac80211` 子系统（实现 Airtime Fairness 无线空口时间公平调度），彻底终结了老旧慢速设备拖垮整个无线局域网的现象，并催生了 OpenWrt 著名的 SQM 智能流控套件。
+
+---
+
+> *“石头与泥板上的文字能保存五千年，而数字时代的开源遗产则需要每一代开发者通过 Fork 与归档去接力守护。”*
