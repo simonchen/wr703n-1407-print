@@ -48,7 +48,13 @@ jobs:
             HOST_OLD="git.openwrt.org/project"
             HOST_NEW="github.com/openwrt"
             find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g; s|/luci2/|/|g" {} +
-
+            
+            # fix p910nd processes remaining issue on stop_service
+            printf "\tkill -9 \$(ps | awk \x27/\\\\/usr\\\\/sbin\\\\/p910[0-9]d/ && !/awk/ {print \$1}\x27) 2>/dev/null\n" > /tmp/p910_fix.txt
+            find package/ feeds/ -name "p910nd.init" -exec sed -i "/&& kill/r /tmp/p910_fix.txt" {} +
+            #find package/ feeds/ -name "p910nd.init" -exec echo "=== Found and Modified: {} ===" \; -exec cat {} \;
+            #exit 1
+          
             # b. 预下载已失效的外部上游压缩包
             mkdir -p dl
             wget -O dl/linux-3.10.49.tar.xz "${GH}/jslink/openwrt-trunk-dl/raw/master/linux-3.10.49.tar.xz"
@@ -60,8 +66,6 @@ jobs:
             find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_VERSION:=3.1.0/PKG_VERSION:=3.2.0/'
             find package/ feeds/ -path "*cyassl/Makefile" | xargs sed -i 's/PKG_MD5SUM:=.*/PKG_MD5SUM:=skip/'
             wget -O dl/cyassl-3.2.0.zip "${GH}/jslink/openwrt-trunk-dl/raw/master/cyassl-3.2.0.zip"
-            # fix p910nd processes remaining issue on stop_service
-            find package/ feeds/ -name "p910nd.init" | xargs sed -i '/&& kill/a \        kill -9 $(ps | awk "/\\/usr\\/sbin\\/p910[0-9]d/ && !/awk/ {print \$1}") 2>/dev/null'
 
             make download V=s
             # 创建普通用户 builder 并授权，彻底满足 OpenWrt 14.07 的 non-root 编译要求
