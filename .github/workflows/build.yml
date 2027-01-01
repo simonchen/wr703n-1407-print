@@ -59,14 +59,18 @@ jobs:
 
             make download V=s
             # 创建普通用户 builder 并授权，彻底满足 OpenWrt 14.07 的 non-root 编译要求
+            ORIG_OWNER=$(stat -c "%u:%g" /work)
             useradd -m -s /bin/bash builder
             chown -R builder:builder /work
-            su - builder -c "cd /work/openwrt && make -j$(nproc) FORCE=1 V=s"
+            su - builder -c "cd /work/openwrt && (make -j\$(nproc) FORCE=1 V=s || make -j1 FORCE=1 V=s)"
 
             # 4. 整理输出固件和 ipk 安装包到宿主机挂载目录
             mkdir -p /work/output/firmware /work/output/packages
             cp bin/ar71xx/*tl-wr703n-v1* /work/output/firmware/ || true
             find bin/ar71xx/packages/ \( -name "*printer*.ipk" -o -name "*p910nd*.ipk" -o -name "*usb*.ipk" \) -exec cp {} /work/output/packages/ \; || true
+
+            # <--- 恢复宿主机文件所有权，消除结束清理时的权限报错 --->
+            chown -R "${ORIG_OWNER}" /work || true
           '
 
       - name: Upload firmware and ipk artifacts
