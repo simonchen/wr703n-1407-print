@@ -1,5 +1,27 @@
 # wr703n-1407-print
-Openwrt barrier breaker 14.07 for wr703n + printer function
+Openwrt barrier breaker 14.07 for wr703n + p910nd printing function
+
+## TP-Link TL-WR703N v1 定制打印服务器固件 (OpenWrt Barrier Breaker 14.07 / Linux 3.10.49)
+
+专为 4MB Flash / 32MB RAM 经典神机 **TL-WR703N v1** 云端定制编译的轻量化 USB 网络打印服务器固件，精简了冗余拨号（PPPoE）与 IPv6 协议栈，刷入后可写 JFFS2 可用空间高达 **~900 KB**。
+
+### 1. 发布附件说明
+* **`openwrt-ar71xx-generic-tl-wr703n-v1-squashfs-sysupgrade.bin` (2.88 MB)**：适用于已刷入 OpenWrt 或 Breed 不死鸟引导的设备直接升级（升级时请**取消勾选“保留配置”**）。
+* **`openwrt-ar71xx-generic-tl-wr703n-v1-squashfs-factory.bin` (3.75 MB)**：适用于仍运行 TP-Link 原厂固件的设备通过网页后台首次直刷。
+* **`wr703n-14.07-packages.tar.gz` (114 KB)**：本次同步编译产出的 `kmod-usb-printer`、`p910nd`、`luci-app-p910nd` 等相关独立 `.ipk` 安装包。
+* **`wr703n-14.07-dl-cache.tar` (318 MB)**：本次云编译实测跑通的全量 `dl/` 第三方源码依赖压缩包缓存（含 `linux-3.10.49.tar.xz`、`ath10k-firmware` 等全网已失效稀缺归档），解压至源码树根目录即可实现 **100% 离线复现编译**。
+
+### 2. 内置特性与定制修复
+* **开箱即用**：已直接内置 `kmod-usb2`、`kmod-usb-printer`、`p910nd` 及中文版 `luci-app-p910nd`（Web 后台 **服务 -> p910nd - 打印服务器**），无需额外安装插件。
+* **修复 `p910nd` 重启多进程残留问题**：已向 `/etc/init.d/p910nd` 的 `stop_service()` 注入 `kill -9 $(ps | awk '/\/usr\/sbin\/p910[0-9]d/ && !/awk/ {print $1}') 2>/dev/null` 清理补丁，彻底解决修改配置或多次重启服务时旧版 `p9100d` 进程叠加抢占 `9100` 端口的通病。
+
+### 3. 快速使用提示
+1. 接入 USB 打印机并开机，确认系统生成 `/dev/usb/lp0` 设备节点；
+2. 在后台 **服务 -> p910nd** 中勾选 **启用**，设备填 `/dev/usb/lp0`，端口填 `0`（即 TCP `9100`），绑定接口选 `未指定（unspecified）`，建议**取消勾选“双向模式”**以防老款打印机回传阻塞队列；
+3. 若 WR703N 通过 Wi-Fi 客户端模式（WWAN）接入主路由，请前往 **网络 -> 防火墙 -> 通信规则** 放行 TCP `9100` 端口的入站流量；
+4. 电脑端添加标准 TCP/IP 网络打印机（Raw 协议，端口 `9100`）并选择对应打印机型号驱动即可开始打印。
+
+---
 
 # OpenWrt Barrier Breaker (14.07) 历史源码、Feeds 与依赖包归档清单
 
