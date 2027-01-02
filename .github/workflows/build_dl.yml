@@ -49,7 +49,7 @@ jobs:
             # a. 直接在所有 Makefile 中将旧 git 仓库路径替换为 GitHub 官方镜像路径
             HOST_OLD="git.openwrt.org/project"
             HOST_NEW="github.com/openwrt"
-            find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g; s|/luci2/|/|g" {} +
+            find package/ feeds/ -name "Makefile" -exec sed -i "s|http://${HOST_OLD}/|https://${HOST_NEW}/|g; s|https://${HOST_OLD}/|https://${HOST_NEW}/|g; s|git://nbd.name/|https://${HOST_NEW}/|g; s|uhttpd2\.git|uhttpd.git|g; s|/luci2/|/|g; s|git://github.com|https://github.com|g; s|http://lwfinger.com|https://openwrt.org|g" {} +
 
             # fix p910nd processes remaining issue on stop_service
             printf "\tkill -9 \$(ps | awk \x27/\\\\/usr\\\\/sbin\\\\/p910[0-9]d/ && !/awk/ {print \$1}\x27) 2>/dev/null\n" > /tmp/p910_fix.txt
